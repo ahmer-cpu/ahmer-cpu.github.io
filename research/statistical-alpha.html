@@ -369,25 +369,12 @@
       position: relative;
       flex: 1;
       padding: 18px 14px;
-      border: 1px solid var(--line);
-      background: #fcfbfb;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 8px;
       text-align: center;
-    }
-    #project .pipe-item:not(:last-child) .pipe-stage::after{
-      content: "\2192";
-      position: absolute;
-      right: -22px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--sans);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--ox);
     }
     #project .pipe-eq{
       font-size: 15.5px;
@@ -468,14 +455,6 @@
       #project .colophon{ grid-template-columns: 1fr; gap: 28px; }
       #project .pipeline{ flex-direction: column; }
       #project .pipe-item:not(:last-child){ margin-right: 0; margin-bottom: 30px; }
-      #project .pipe-item:not(:last-child) .pipe-stage::after{
-        content: "\2193";
-        right: auto;
-        left: 50%;
-        top: auto;
-        bottom: -20px;
-        transform: translateX(-50%);
-      }
     }
     @media (max-width: 460px){
       #project .ts-metrics{ grid-template-columns: repeat(2, 1fr); }
@@ -682,7 +661,7 @@
               <div class="pipe-item">
                 <span class="pipe-kicker">Unit gross exposure</span>
                 <div class="pipe-stage">
-                  <div class="pipe-eq">$\hat{w}_{i,t} = w_{i,t} / \sum_j |w_{j,t}|$</div>
+                  <div class="pipe-eq">$\hat{w}_{i,t} = \dfrac{w_{i,t}}{\sum_j |w_{j,t}|}$</div>
                   <span class="pipe-note">$\sum_i |\hat{w}_{i,t}| = 1$</span>
                 </div>
               </div>
@@ -704,6 +683,15 @@
 
             <p class="pipe-foot">
               <b>No lookahead.</b> The forward return $r_{i,t} = P_{i,t+1}/P_{i,t} - 1$ pays today's positions the move from $t$ to $t{+}1$. <b>Costs.</b> Turnover $\text{TO}_t = \sum_i |p_{i,t} - p_{i,t-1}|$ is billed at $c = 10$&nbsp;bps, with the first day charged the full build $\text{TO}_0 = \sum_i |p_{i,0}|$.
+            </p>
+            <p class="pipe-foot">
+              <b>Residual beta.</b> Dollar-neutrality ($\sum_i w_i = 0$) does not imply beta-neutrality. Writing each stock's beta as $\beta_i = \bar{\beta} + \tilde{\beta}_i$, the book's beta is $\beta_p = \sum_i w_i \beta_i = \bar{\beta}\sum_i w_i + \sum_i w_i \tilde{\beta}_i = \sum_i w_i \tilde{\beta}_i$: the average term cancels for free, but a residual survives when the long and short baskets carry unequal average beta. So beta sits near zero only for a balanced book, not by construction. The realized $\beta \approx -0.02$ on the tear sheet is an outcome; pinning it to zero would require estimating each $\beta_i$ and constraining $\sum_i w_i \beta_i = 0$.
+            </p>
+            <p class="pipe-foot">
+              <b>Held weights.</b> Between rebalances the book carries the target weight vector $\hat{w}_{i,\tau(t)}$ rather than a fixed number of shares, so it is re-set to those weights every day. A buy-and-hold book instead fixes share counts at the rebalance and lets the weights drift as prices move. Holding the weights fixed is a small execution simplification; since the vector is set at the rebalance from past data, it adds no lookahead.
+            </p>
+            <p class="pipe-foot">
+              <b>Simplified cost.</b> The 10&nbsp;bps rate is linear in turnover and identical for every name, so it stands in for spread and commissions but ignores market impact (which grows with trade size), borrow fees on the short leg, and per-name liquidity. It is a screening-grade estimate: adequate for ranking candidates on equal footing, and optimistic for a large book.
             </p>
           </div>
 
