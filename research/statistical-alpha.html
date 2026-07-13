@@ -645,31 +645,27 @@
 
             <div class="pipeline">
               <div class="pipe-item">
-                <span class="pipe-kicker">Input signal</span>
+                <span class="pipe-kicker">Daily cross-section</span>
                 <div class="pipe-stage">
                   <div class="pipe-eq">$S_{i,t}$</div>
-                  <span class="pipe-note">daily cross-section</span>
                 </div>
               </div>
               <div class="pipe-item">
                 <span class="pipe-kicker">Dollar-neutral</span>
                 <div class="pipe-stage">
                   <div class="pipe-eq">$w_{i,t} = S_{i,t} - \bar{S}_t$</div>
-                  <span class="pipe-note">$\sum_i w_{i,t} = 0$</span>
                 </div>
               </div>
               <div class="pipe-item">
                 <span class="pipe-kicker">Unit gross exposure</span>
                 <div class="pipe-stage">
                   <div class="pipe-eq">$\hat{w}_{i,t} = \dfrac{w_{i,t}}{\sum_j |w_{j,t}|}$</div>
-                  <span class="pipe-note">$\sum_i |\hat{w}_{i,t}| = 1$</span>
                 </div>
               </div>
               <div class="pipe-item">
                 <span class="pipe-kicker">Holding period</span>
                 <div class="pipe-stage">
                   <div class="pipe-eq">$p_{i,t} = \hat{w}_{i,\,\tau(t)}$</div>
-                  <span class="pipe-note">$\tau(t) = H\lfloor t/H \rfloor$</span>
                 </div>
               </div>
               <div class="pipe-item">
@@ -690,7 +686,7 @@
               <b>Residual beta.</b> Dollar-neutrality ($\sum_i w_i = 0$) does not imply beta-neutrality. Writing each stock's beta as $\beta_i = \bar{\beta} + \tilde{\beta}_i$, the book's beta is $\beta_p = \sum_i w_i \beta_i = \bar{\beta}\sum_i w_i + \sum_i w_i \tilde{\beta}_i = \sum_i w_i \tilde{\beta}_i$: the average term cancels for free, but a residual survives when the long and short baskets carry unequal average beta. So beta sits near zero only for a balanced book, not by construction. The realized beta in the chosen signal displayed above is an outcome of dollar-neutrality, but beta-neutrality would require additional constraints (orthogonality to the estimated beta vector) which complicates the backtesting and execution.
             </p>
             <p class="pipe-foot">
-              <b>Held weights.</b> The holding period is $H = 31$ trading days. Between rebalances the book carries the target weight vector $\hat{w}_{i,\tau(t)}$ rather than a fixed number of shares, so it is re-set to those weights every day. A buy-and-hold book instead fixes share counts at the rebalance and lets the weights drift as prices move. Holding the weights fixed is a small execution simplification; since the vector is set at the rebalance from past data, it adds no lookahead.
+              <b>Held weights.</b> The holding period is $H = 31$ trading days, and $\tau(t) = H\lfloor t/H \rfloor$ is the most recent rebalance date. The target vector is scaled to unit gross exposure ($\sum_i |\hat{w}_{i,t}| = 1$) so the portfolio is normalized in terms of total wealth and daily returns stay comparable regardless of the signal's magnitude. Between rebalances the book carries the target weight vector $\hat{w}_{i,\tau(t)}$ rather than a fixed number of shares, so it is re-set to those weights every day. A buy-and-hold book instead fixes share counts at the rebalance and lets the weights drift as prices move. Holding the weights fixed is a small execution simplification; since the vector is set at the rebalance from past data, it adds no lookahead.
             </p>
             <p class="pipe-foot">
               <b>Simplified cost.</b> The 10&nbsp;bps rate is linear in turnover and identical for every name, so it stands in for spread and commissions but ignores market impact (which grows with trade size), borrow fees on the short leg, and per-name liquidity. It is a screening-grade estimate: adequate for ranking candidates on equal footing, and optimistic for a large book.
