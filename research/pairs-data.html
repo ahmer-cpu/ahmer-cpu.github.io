@@ -141,10 +141,15 @@
     }
 
     /* matches the project page, for entries that need internal sections */
+    /* Set above the body size and in the accent, so a subsection heading is
+       not mistaken for the bold run-in phrases in the surrounding prose. */
     .subsection-title{
-      margin: 24px 0 10px;
-      font-size: 15px;
+      margin: 34px 0 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 16px;
       letter-spacing: -0.01em;
+      color: var(--accent);
     }
 
     table.log-table{
@@ -298,8 +303,11 @@
       flex: none;
     }
 
+    /* inside a collapsible head the rule and spacing would fight the summary row */
     .spec-head .subsection-title{
       margin: 0;
+      padding-top: 0;
+      border-top: none;
       color: var(--accent);
       font-weight: 400;
     }
