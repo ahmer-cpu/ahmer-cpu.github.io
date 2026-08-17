@@ -246,7 +246,7 @@
     .section-panel p:last-child{ margin-bottom: 0; }
 
     .section-title{
-      margin: 0 0 16px;
+      margin: 0 0 10px;
       font-size: 18px;
       letter-spacing: -0.01em;
     }
@@ -331,6 +331,7 @@
       font-size: 14px;
     }
     /* the project page spaces its panels with a grid gap; this page has none */
+    .hero-title + .section-panel,
     .hero-summary + .section-panel{
       margin-top: 30px;
     }
@@ -340,7 +341,13 @@
     }
 
     .section-panel .compact-list{
+      margin-top: 0;
       margin-bottom: 0;
+    }
+
+    /* a section intro sits as close to its heading as a list does */
+    .section-title + .hero-summary{
+      margin-top: 0;
     }
 </style>
 </head>
