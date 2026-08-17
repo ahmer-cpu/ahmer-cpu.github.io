@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Ahmer Nadeem Khan — Novel and traditional approaches to pairs trading in equities" />
+  <title>Novel and Traditional Approaches to Pairs Trading in Equities — Project</title>
+
+  <link rel="stylesheet" href="../assets/site.css">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (typeof renderMathInElement !== "undefined") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          ignoredClasses: ["nomath"]
+        });
+      }
+    });
+  </script>
+
+  <style>
+    #project .card{
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    #project .return-link{
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+
+    #project .return-link:hover{
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    .project-shell{
+      display: grid;
+      gap: 0;
+    }
+
+    .project-kicker,
+    .section-kicker{
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .hero-title{
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      font-weight: 700;
+      max-width: none;
+    }
+
+    .hero-summary{
+      max-width: none;
+      margin: 16px 0 0;
+      font-size: 16px;
+      color: #222;
+    }
+
+    .project-links{
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .project-links-label{
+      color: var(--accent);
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      font-weight: 600;
+    }
+
+    .project-links a{
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      font-weight: 600;
+    }
+
+    .project-layout{
+      display: block;
+      margin-top: 34px;
+    }
+
+    .content-stack,
+    .side-stack{
+      display: grid;
+      gap: 32px;
+    }
+
+    .side-stack{
+      margin-top: 32px;
+    }
+
+    .section-panel,
+    .side-panel{
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .section-title,
+    .side-title{
+      margin: 0 0 16px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .subsection-title{
+      margin: 24px 0 10px;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    /* collapsible dataset specs, same disclosure as the project log */
+    .spec-block{
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .spec-head{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .spec-head::-webkit-details-marker{ display: none; }
+    .spec-head::marker{ content: ""; }
+
+    .spec-head::before{
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+      flex: none;
+    }
+
+    .spec-block[open] .spec-head::before{ transform: rotate(45deg); }
+
+    .spec-head .subsection-title{
+      margin: 0;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .spec-head:hover .subsection-title{ color: var(--text); }
+
+    /* the dl supplies its own rules, so drop the duplicated top border here */
+    .spec-block .data-spec{
+      margin-top: 0;
+      border-top: none;
+      margin-bottom: 18px;
+    }
+
+    .equation{
+      margin: 16px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    table.cost-grid{
+      margin: 18px auto;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    table.cost-grid th,
+    table.cost-grid td{
+      padding: 11px 22px;
+      border: none;
+      text-align: right;
+    }
+
+    table.cost-grid th:first-child,
+    table.cost-grid td:first-child{
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.fee-table{
+      margin: 18px auto;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    table.fee-table th{
+      padding: 0 22px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    table.fee-table td{
+      padding: 11px 22px;
+      border: none;
+      text-align: center;
+      vertical-align: top;
+    }
+
+    .table-note{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .section-panel p:last-child,
+    .side-panel p:last-child{
+      margin-bottom: 0;
+    }
+
+    .compact-list{
+      margin: 10px 0 0 18px;
+      padding: 0;
+    }
+
+    .compact-list li{
+      margin: 8px 0;
+    }
+
+    .detail-grid{
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 10px 14px;
+      font-size: 14px;
+    }
+
+    .detail-grid dt{
+      color: var(--muted);
+    }
+
+    .detail-grid dd{
+      margin: 0;
+    }
+
+    /* dataset spec sits in the wide column, so give it room and a label gutter */
+    .data-spec{
+      margin-top: 18px;
+      grid-template-columns: 150px 1fr;
+      border-top: 1px solid var(--border);
+    }
+
+    .data-spec dt,
+    .data-spec dd{
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 700px){
+      .data-spec{
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .data-spec dt{
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    /* scaffolding only — delete before this page is linked or published */
+    .todo{
+      margin: 0;
+      padding: 28px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .project-timeline{
+      margin-top: 24px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+    }
+
+    .project-timeline::before{
+      content: '';
+      position: absolute;
+      left: 111px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .timeline-item{
+      display: flex;
+      min-height: 96px;
+      margin-bottom: 12px;
+      position: relative;
+      margin-left: 0;
+    }
+
+    .timeline-item:last-child{
+      min-height: 0;
+      margin-bottom: 0;
+    }
+
+    .timeline-date{
+      position: absolute;
+      left: 0;
+      top: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      font-weight: 500;
+      width: 100px;
+      text-align: right;
+      padding-right: 25px;
+      box-sizing: border-box;
+    }
+
+    .timeline-dot{
+      position: absolute;
+      left: 104px;
+      top: 6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 2px solid var(--text);
+      box-shadow: 0 0 0 2px var(--panel);
+      z-index: 1;
+      text-decoration: none;
+      display: inline-block;
+      transition: background-color 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+
+    .timeline-dot:hover{
+      background: var(--accent);
+      box-shadow: 0 0 0 2px var(--panel);
+    }
+
+    .timeline-item:hover .timeline-dot,
+    .timeline-item:hover .timeline-content a{
+      background-color: var(--accent);
+      color: white;
+      border-bottom-color: var(--accent);
+    }
+
+    .timeline-item:hover .timeline-dot{
+      box-shadow: 0 0 0 2px var(--panel);
+    }
+
+    .timeline-content{
+      flex: 1;
+      padding-left: 40px;
+      margin-left: 114px;
+    }
+
+    .timeline-content p{
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .timeline-content p:last-child{
+      margin-bottom: 0;
+    }
+
+    .timeline-content a{
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 3px;
+      transition: background-color 0.2s;
+    }
+
+    .timeline-content a:hover{
+      background-color: var(--accent);
+      color: white;
+      border-bottom-color: var(--accent);
+    }
+
+    @media (max-width: 900px){
+      .hero-title{
+        font-size: 30px;
+      }
+
+      .project-timeline::before{
+        left: 0;
+      }
+
+      .timeline-item{
+        padding-left: 20px;
+      }
+
+      .timeline-date{
+        position: static;
+        margin-bottom: 8px;
+      }
+
+      .timeline-dot{
+        left: -7px;
+      }
+    }
+  </style>
+</head>
+
+<body id="page">
+  <div class="page">
+    <div class="wrap">
+      <header>
+        <a href="../index.html" class="site-name">Ahmer Nadeem Khan</a>
+        <nav class="top-nav">
+          <a href="../index.html">Home</a>
+          <a href="../research.html" class="active">Research</a>
+          <a href="../talks.html">Talks</a>
+          <a href="../teaching.html">Teaching</a>
+          <a href="../awards.html">Awards</a>
+          <a href="../contact.html">Contact</a>
+        </nav>
+      </header>
+
+      <section id="project">
+        <a class="return-link" href="../research.html">Return to research</a>
+
+        <div class="card">
+          <div class="project-shell">
+            <div class="hero-panel">
+              <h1 class="hero-title">Novel and Traditional Approaches to Pairs Trading in Equities</h1>
+
+              <p class="hero-summary">
+                This is an <strong>ongoing</strong> project investigating traditional and more sophisticated
+                approaches to statistical arbitrage, specifically pairs trading algorithms. I plan
+                to first familiarize myself with econometric models for identifying pair
+                relationships (validity, robustness, stability across time and so on) and test
+                tradeability. I have conducted an
+                initial literature review to identify more modern approaches and also various
+                related ideas and methodology that appeared interesting to me, so in that vein,
+                parts of this project will also be semi-replications of results in the
+                literature.
+              </p>
+
+              <p class="hero-summary">
+                I will of course present my results and output as I complete phases and subphases,
+                similarly to how projects have been presented in the past. However, I also
+                wanted to use this project to focus a little bit more on the scientific aspects of
+                backtesting and strategy design, and this will play a larger role in at least the
+                early parts of the project. I will lay out some of the ideas and issues under
+                consideration in the following sections.
+              </p>
+
+              <p class="project-links" aria-label="Project links">
+                <span class="project-links-label">Available materials:</span>
+                <a href="pairs-literature.html">Literature</a>
+                <a href="pairs-data.html">Data</a>
+                <a href="pairs-costs.html">Trading cost models</a>
+                <a href="pairs-backtesting.html">Backtesting design</a>
+              </p>
+            </div>
+
+            <div class="project-layout">
+              <div class="content-stack">
+
+                <div class="section-panel">
+                  <h2 class="section-title">Precursor</h2>
+                  <p>
+                    In my previous project
+                    <a href="statistical-alpha.html">generating alpha signals using factors</a>,
+                    a few issues arose as I worked through the project that I wish to identify
+                    <em>before</em> I begin implementing and experimenting here. These seem to be
+                    very instructional to me.
+                  </p>
+                  <ul class="compact-list">
+                    <li>
+                      To mitigate issues with <strong>multiple testing</strong>, I plan to lay out
+                      precisely the experimental design and trials before any of them are executed;
+                      I think this will first prevent more meta-selection bias that I felt was
+                      present in the previous project, and second, it will present the results more
+                      honestly. This will require a more meticulous documenting and presentation.
+                    </li>
+                    <li>
+                      The trading model and backtester will now need to be event-driven, and model
+                      costs more thoroughly than previous projects (e.g. vectorized backtesting of
+                      an L/S portfolio). I will discuss this in detail in a later section.
+                    </li>
+                    <li>
+                      Data considerations e.g. survivorship bias will also need to play a larger
+                      role here since these can have catastrophic consequences in this setting. I
+                      also discuss this more in the next section.
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="section-panel" id="progress">
+                  <h2 class="section-title">Progress</h2>
+                  <div class="project-timeline">
+                    <div class="timeline-item">
+                      <span class="timeline-date">17 Aug 2026</span>
+                      <a class="timeline-dot" href="pairs-data.html#log"></a>
+                      <div class="timeline-content">
+                        <p><strong><a href="pairs-data.html#log">Dataset cleaned and process documented</a></strong></p>
+                        <p>Identity, adjustment, membership; consistency, continuity, and
+                          correctness verified.</p>
+                      </div>
+                    </div>
+
+                    <div class="timeline-item">
+                      <span class="timeline-date">01 Aug 2026</span>
+                      <a class="timeline-dot" href="pairs-data.html"></a>
+                      <div class="timeline-content">
+                        <p><strong><a href="pairs-data.html">Full membership, price and corporate actions dataset collected</a></strong></p>
+                        <p>Point-in-time membership, 724 price series from 2016-2026, corporate
+                          actions table with 20,460 events.</p>
+                      </div>
+                    </div>
+
+                    <div class="timeline-item">
+                      <span class="timeline-date">19 Jul 2026</span>
+                      <a class="timeline-dot" href="pairs-backtesting.html"></a>
+                      <div class="timeline-content">
+                        <p><strong><a href="pairs-backtesting.html">Backtesting model</a></strong></p>
+                        <p>Signal on adjusted prices, execution on raw prices with explicit
+                          corporate actions and costs. Initial gross investment for simulated
+                          account.</p>
+                      </div>
+                    </div>
+
+                    <div class="timeline-item">
+                      <span class="timeline-date">13 Jul 2026</span>
+                      <a class="timeline-dot" href="pairs-costs.html"></a>
+                      <div class="timeline-content">
+                        <p><strong><a href="pairs-costs.html">Trading cost model</a></strong></p>
+                        <p>Execution friction, explicit regulatory fees and short-borrow carry.</p>
+                      </div>
+                    </div>
+
+                    <div class="timeline-item">
+                      <span class="timeline-date">May&ndash;Jun 2026</span>
+                      <a class="timeline-dot" href="pairs-literature.html"></a>
+                      <div class="timeline-content">
+                        <p><strong><a href="pairs-literature.html">Literature review</a></strong></p>
+                        <p>Researched classical econometric models (distance/cointegration) which
+                          I plan to implement as the baseline. Also obtained papers about modern
+                          and novel approaches (e.g. generalizations, baskets, ML, graph-based)
+                          which I thought were interesting to investigate.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- side-stack (attributes) restored once the body sections exist -->
+
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Ahmer Nadeem Khan — trading cost models for the pairs trading project" />
+  <title>Trading Cost Models — Pairs Trading in Equities</title>
+
+  <link rel="stylesheet" href="../assets/site.css">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (typeof renderMathInElement !== "undefined") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          ignoredClasses: ["nomath"]
+        });
+      }
+    });
+  </script>
+
+  <style>
+    #project .card{
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    #project .return-link{
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+
+    #project .return-link:hover{
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    .hero-title{
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      font-weight: 700;
+    }
+
+    .hero-summary{
+      margin: 14px 0 0;
+      font-size: 15px;
+      color: #222;
+    }
+
+    .log{
+      margin-top: 34px;
+    }
+
+    .log-entry{
+      padding: 26px 0;
+    }
+
+    /* the first entry's own padding stacked on the list margin, making the gap
+       under the title larger than the gap between entries */
+    .log-entry:first-child{
+      padding-top: 0;
+    }
+
+    /* rules sit between entries only, not above the first or below the last */
+    .log-entry + .log-entry{
+      border-top: 1px solid var(--border);
+    }
+
+    .log-head{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 0;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    /* the default disclosure triangle, in both engines */
+    .log-head::-webkit-details-marker{ display: none; }
+    .log-head::marker{ content: ""; }
+
+    .log-entry[open] .log-head{ margin-bottom: 12px; }
+
+    .log-head::before{
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+      flex: none;
+      align-self: center;
+    }
+
+    .log-entry[open] .log-head::before{
+      transform: rotate(45deg);
+    }
+
+    .log-head:hover .log-title{ color: var(--text); }
+
+    .log-date{
+      order: 2;
+      margin-left: auto;
+      font-size: 15px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .log-title{
+      margin: 0;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--accent);
+      flex: 1 1 auto;
+    }
+
+    .log-entry p{
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    .log-entry p:last-child{ margin-bottom: 0; }
+
+    .log-entry ul{
+      margin: 0 0 12px 18px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    .log-entry li{ margin: 6px 0; }
+
+    /* log tables, mirrors the fee table on the project page */
+    .table-scroll{
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+
+    /* matches the project page, for entries that need internal sections */
+    .subsection-title{
+      margin: 24px 0 10px;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    table.log-table{
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 100%;
+    }
+
+    table.log-table th{
+      padding: 0 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    table.log-table td{
+      padding: 9px 12px;
+      border: none;
+      text-align: center;
+      vertical-align: top;
+    }
+
+    table.log-table td:first-child{ white-space: nowrap; }
+
+    .log-entry .table-note{
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* archived dataset spec, mirrors the project page */
+    .detail-grid{
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 10px 14px;
+      font-size: 14px;
+    }
+
+    .detail-grid dt{ color: var(--muted); }
+    .detail-grid dd{ margin: 0; }
+
+    .data-spec{
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .data-spec dt,
+    .data-spec dd{
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 700px){
+      .data-spec{
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .data-spec dt{
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    .todo{
+      margin: 0;
+      padding: 20px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    code{
+      font-size: 0.92em;
+      background: #f5f2f3;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 700px){
+      .hero-title{ font-size: 26px; }
+    }
+  
+    .section-panel{
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .section-panel p:last-child{ margin-bottom: 0; }
+
+    .section-title{
+      margin: 0 0 16px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .spec-block{
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .spec-block[open] .spec-head::before{ transform: rotate(45deg); }
+
+    .spec-block .data-spec{
+      margin-top: 0;
+      border-top: none;
+      margin-bottom: 18px;
+    }
+
+    .spec-head{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .spec-head::-webkit-details-marker{ display: none; }
+    .spec-head::marker{ content: ""; }
+
+    .spec-head::before{
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+      flex: none;
+    }
+
+    .spec-head .subsection-title{
+      margin: 0;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .spec-head:hover .subsection-title{ color: var(--text); }
+
+    .equation{
+      margin: 16px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    table.fee-table{
+      margin: 18px auto;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    table.fee-table th{
+      padding: 0 22px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    table.fee-table td{
+      padding: 11px 22px;
+      border: none;
+      text-align: center;
+      vertical-align: top;
+    }
+
+    .log-divider{
+      margin: 44px 0 24px;
+    }
+
+    .log-divider .section-title{ margin-bottom: 8px; }
+</style>
+</head>
+
+<body id="page">
+  <div class="page">
+    <div class="wrap">
+      <header>
+        <a href="../index.html" class="site-name">Ahmer Nadeem Khan</a>
+        <nav class="top-nav">
+          <a href="../index.html">Home</a>
+          <a href="../research.html" class="active">Research</a>
+          <a href="../talks.html">Talks</a>
+          <a href="../teaching.html">Teaching</a>
+          <a href="../awards.html">Awards</a>
+          <a href="../contact.html">Contact</a>
+        </nav>
+      </header>
+
+      <section id="project">
+        <a class="return-link" href="pairs-trading.html">Return to project</a>
+
+        <div class="card">
+          <h1 class="hero-title">Trading cost models</h1>
+
+<div class="section-panel">
+  <p>
+    Since the goal in this project is to investigate a statistical arbitrage
+    trading strategy, we will need a more involved cost model than in previous
+    projects. The cost model will be broken into 4 distinct parts:
+    <strong>execution friction</strong>,
+    <strong>explicit regulatory fees</strong>,
+    <strong>short-borrow carry</strong>, and
+    <strong>dividends/corporate actions</strong>.
+  </p>
+
+  <h3 class="subsection-title">Execution friction</h3>
+  <p>
+    This represents bid&ndash;ask spread, slippage, and small market impact. To
+    estimate this accurately, much higher frequency data would be needed
+    (e.g. minute quotes) and we would have to model limit order book effects,
+    which is not feasible here. Therefore, we will roll these frictions into a
+    constant per dollar traded cost, and test various stress levels for this
+    cost. The model is
+  </p>
+
+  <div class="equation">
+    $$\text{execution cost}_t = \sum_i \left| \text{target notional}_{i,t} - \text{current notional}_{i,t} \right| \times \frac{\text{cost bps}}{10{,}000}$$
+  </div>
+
+  <p>
+    where notional is the dollar exposure of a position,
+    $\text{notional}_{i,t} = \text{shares}_{i,t} \times \text{price}_{i,t}$, with
+    shares signed negative when short, so that a reversal is charged for both sides.
+  </p>
+
+  <p>
+    Aggregating across legs gives gross and net capital,
+    $\text{gross}_t = \sum_i \left| \text{notional}_{i,t} \right|$ and
+    $\text{net}_t = \sum_i \text{notional}_{i,t}$. Gross counts exposure regardless
+    of direction; net is the signed sum, and is 0 for a dollar-neutral pair. Costs
+    and turnover are therefore quoted against gross.
+  </p>
+
+  <p>
+    The cost per dollar (bps) stress levels we test will be the set
+    $\{0.0,\, 2.5,\, 5,\, 10,\, 20\}$. It is charged one way, meaning a round trip
+    charges double relative to the gross capital.
+  </p>
+
+  <p>
+    As previously, 10 bps will be the primary burden here. In large caps and
+    liquid stocks the true friction might be smaller, but since we will be
+    executing relative to next-day open (which is not necessarily the fill
+    price), we continue with <strong>10 bps as the standard</strong>. We will also report the
+    break-even cost, the one-way cost at which net performance is 0.
+  </p>
+
+  <p class="nomath">
+    <strong>Example.</strong> Imagine a $200k dollar-neutral long/short, i.e.
+    the gross is $200k (the total absolute value of the positions) and the net
+    is 0. At 20 bps, a round trip (open and close) for this trade would cost
+    $200k &times; 40/10,000 = $800. In terms of the rate, a friction rate of
+    40/10,000 = 0.4% would consume a gross annual return of 6% in
+    6%/0.4% = 15 full round trips.
+  </p>
+
+  <h3 class="subsection-title">Explicit regulatory fees</h3>
+  <p>
+    Since our data is sourced from the Alpaca API, and this is where I have
+    opened a paper trading account for eventual, planned paper trading
+    projects, we will use Alpaca as our assumed primary broker, meaning we
+    will consider explicit regulatory fees associated with a direct Alpaca
+    brokerage account. The primary commission assumption will be 0 (as per the
+    current
+    <a href="https://files.alpaca.markets/disclosures/library/BrokFeeSched.pdf">Alpaca
+    brokerage fee schedule</a>, July 20, 2026). The schedule also lists three
+    pass-through regulatory and exchange fee rates for equities, which agree
+    with the
+    <a href="https://www.sec.gov/rules-regulations/fee-rate-advisories/2026-2">SEC
+    Section 31 rate</a> and the
+    <a href="https://www.finra.org/rules-guidance/rule-filings/sr-finra-2024-019/fee-adjustment-schedule">FINRA
+    2026 TAF schedule</a>.
+  </p>
+
+  <table class="fee-table nomath">
+    <thead>
+      <tr>
+        <th>Fee</th>
+        <th>Charged on</th>
+        <th>Rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>SEC Transaction Fee</td>
+        <td>Sells only</td>
+        <td>$0.0000206 &times; trade value</td>
+      </tr>
+      <tr>
+        <td>FINRA Trading Activity Fee (TAF)</td>
+        <td>Sells only</td>
+        <td>$0.000195 per share, capped at $9.79 per trade (50,205 shares or more)</td>
+      </tr>
+      <tr>
+        <td>FINRA Consolidated Audit Trail Fee (CAT)</td>
+        <td>Buys and sells</td>
+        <td>$0.000003 per executed equivalent share</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="table-note">
+    For NMS equities, 1 share = 1 executed equivalent share; for OTC equities,
+    1 share = 0.01 executed equivalent shares.
+  </p>
+
+  <p>
+    These fees will not be hard to implement in the model. For the CAT fee,
+    since our universe is the S&amp;P 500, all of the relevant securities are
+    NMS equities, so 1 share counts as 1 executed equivalent share throughout.
+    Refer to the
+    <a href="#2026-08-05-regulatory-fees">project log entry on
+    regulatory fees</a> for some more information on the fees (and some
+    history).
+  </p>
+
+  <h3 class="subsection-title">Short-borrow carry</h3>
+  <p class="nomath">
+    Keeping in with Alpaca convention, we follow its
+    <a href="https://docs.alpaca.markets/us/docs/margin-and-short-selling">margin
+    and short-selling rules</a>. It currently states that Easy-to-Borrow (ETB)
+    securities have $0 locate and borrow fees. This means that we will assume
+    zero short-selling fees as our base and standard case, since ETB status
+    covers 5,000+ approved securities (which includes the tradeable securities in
+    our universe) under normal market conditions. This status was also
+    verified using the locate workflow in the Alpaca API. We will also assume that
+    short proceeds generate no rebates and no cash interest. Since the
+    backtester runs on a fully funded account, no overnight debit balance
+    arises and margin interest does not apply either.
+  </p>
+
+  <p>
+    For details on how the actual cost for HTB securities is computed, see the
+    <a href="#2026-08-06-short-selling-borrow-fees">project log entry
+    on short-selling</a>. The fee itself is computed as
+  </p>
+
+  <div class="equation">
+    $$\text{borrow fee} = \sum_i \text{short market value}_i \times \frac{\text{annual rate}_i}{360} \times \text{calendar days}$$
+  </div>
+
+  <p>
+    With regards to HTB securities, since the locate fee or borrow rate is not
+    known, specific to each security and dynamic, it is impossible to model
+    precisely. However, we will use a <strong>modest non-zero proxy of
+    1%</strong> for this rate, to remove some of the lookahead this causes,
+    i.e. we know
+    beforehand that the securities are ETB. Furthermore, it may be the case
+    that the stocks are HTB in the precise market conditions that require us
+    to have liquidity, which introduces some risk associated with
+    short-selling, especially for our backtest horizon (back to 2016).
+  </p>
+
+  <p>
+    In terms of the dynamic margin requirements associated with a long short
+    portfolio, we will assume that funding to post for these requirements is always
+    available (in real life, this would mean lower returns per the initial gross or
+    dynamic investment required to deploy the strategy, but we don't model these
+    complications). However, I will ex-post completely characterize the utilization,
+    unused equity in the entire lifetime of the strategy, and also whether things like
+    Reg SHO 201 ever get triggered etc. I think this is a nice balance. See
+    <a href="#2026-08-06-short-selling-borrow-fees">this log entry</a>
+    for more details on margin requirements. We will however model the short dividend
+    obligations associated with a short position, as discussed below.
+  </p>
+
+  <h3 class="subsection-title">Dividends and corporate actions</h3>
+
+  <p>
+    This is the most involved part of the costs and also plugs directly into
+    the backtester design and how the pairs signals will be implemented and
+    also executed. By dividends, we mean the real cash flows associated with
+    the ownership of company stock (equity, positive or negative), and by
+    corporate actions we primarily mean stock splits. Note that there are many
+    complications this introduces, and much of the discussion of some of these
+    issues is left aside here, e.g. entitlement schedules and the clearing and
+    settlement process, how adjusted time-series are formed from raw prices
+    etc. This section will
+    simply contain a summary and actionable decisions i.e. the relevant
+    information to how we are handling dividends and splits.
+  </p>
+
+  <p>
+    The first decision we make is that we <strong>explicitly</strong> handle
+    dividends and stock splits, and use the raw price series for the stocks.
+    We do not reverse engineer the adjustment factors from the adjusted and
+    raw series (which is also a hard if not impossible task to do precisely,
+    since these factors accumulate in the adjusted series), but use the
+    <a href="https://docs.alpaca.markets/us/reference/corporateactions-1"
+       target="_blank" rel="noopener">Alpaca corporate-actions endpoint</a>,
+    which supplies cash dividends, splits, mergers, spin-offs, name changes and
+    other event types (this data is incomplete and has many issues that need to
+    be handled explicitly as well e.g. missing values, deduplication, ticker
+    symbol changes and assignment etc.).
+  </p>
+
+  <p>
+    We first determine entitlement for the signed position held at close before
+    ex-date, and then compute
+  </p>
+
+  <div class="equation">
+    $$\text{dividend cash flow}_t = q_{t-1} D_t$$
+  </div>
+
+  <p>
+    where $q_{t-1}$ is the shares held and $D_t$ is the dividend received or
+    owed per share, so positive signed shares receive cash and negative signed
+    shares produce a liability (pay cash in lieu). We will use ex-date
+    settlement across the sample as it 1) simplifies the clearing and
+    settlement process and 2) removes the data discrepancy between periods with
+    different payment-date treatment and changes. This is
+    also possible here since we assume no cash interest and no binding
+    inter-period cash constraint.
+  </p>
+
+  <p>
+    For splits, before an ex-date open, we apply
+  </p>
+
+  <div class="equation">
+    $$q_t = q_{t-1} \frac{\text{new rate}}{\text{old rate}}$$
+  </div>
+
+  <p>
+    and then process open orders so a split produces no P&amp;L. This works
+    uniformly for forward and reverse splits.
+  </p>
+
+  <p>
+    All complex events like a simultaneous reverse stock split plus a spin-off,
+    or ticker renamings and assignments interrupting the data feeds, will be
+    handled independently and not automated in the backtester; I will also
+    thoroughly document these, treat the Alpaca data as a raw dataset, and
+    verify discrepancies through issuers.
+  </p>
+
+  <p>
+    The messy details of handling the dividends and other corporate actions
+    dataset is covered in the log entries on the data page, so we refer the
+    reader to <a href="pairs-data.html">that page</a> here.
+  </p>
+</div>
+
+          <div class="log-divider" id="log">
+            <h2 class="section-title">Project log</h2>
+            <p>Entries covering explicit regulatory fees and short-borrow carry.</p>
+          </div>
+
+          <div class="log">
+
+          <details class="log-entry" id="2026-08-06-short-selling-borrow-fees">
+            <summary class="log-head">
+              <span class="log-date">2026-08-06</span>
+              <h2 class="log-title">Short-selling and borrow fees</h2>
+            </summary>
+
+            <p>
+              The primary model we use for short-selling and borrow costs is covered on the main
+              page under trading costs. Since pairs require shorts, I wanted to add a note
+              explaining short-selling, margin accounts and borrowing, especially the rules that
+              Alpaca uses since we use this as our model. The actual documentation is
+              <a href="https://docs.alpaca.markets/us/docs/margin-and-short-selling">here</a>.
+            </p>
+
+            <p>
+              Shorting requires a margin account with at least $2,000 of equity. Securities are
+              split into easy-to-borrow and hard-to-borrow as explained on the main page and we
+              basically assume the entire universe we trade is ETB, at least at a baseline level,
+              and only in certain periods do they potentially become HTB. The modelling issue is we
+              have no historical data on which securities were ever HTB, if they were at all, in
+              what periods, for how long etc. (This data is also basically impossible to estimate
+              with any reasonable accuracy, and I also don't have intuition for this; I assume
+              stocks can become HTB in periods of high volatility, extreme downturn or shocks etc.)
+              The additional difficulty is that even in these cases, a security may not be shortable
+              at all, if a short cannot be located; the locate fee is also non-refundable, and
+              locates and borrow-fees are handled in 100-share round lots.
+            </p>
+
+            <div class="table-scroll">
+              <table class="log-table">
+                <thead>
+                  <tr><th>Charge</th><th>Rate</th><th>Basis</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Borrow fee, easy-to-borrow</td><td>none</td><td>-</td></tr>
+                  <tr><td>Borrow fee, hard-to-borrow</td><td>per-name rate</td><td>(short market value x rate) / 360, accruing daily, and a Friday settlement date incurs three days (Fri/Sat/Sun)</td></tr>
+                  <tr><td>Margin interest</td><td>6.25%, or 4.75% for elite</td><td>(overnight debit balance x rate) / 360</td></tr>
+                  <tr><td>Initial margin</td><td>50%</td><td>Regulation T</td></tr>
+                  <tr><td>Maintenance, short under $5</td><td>greater of $2.50/share or 100%</td><td>end-of-day market value</td></tr>
+                  <tr><td>Maintenance, short $5 and above</td><td>greater of $5.00/share or 30%</td><td>end-of-day market value</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p>
+              In our model, we will not allow any leverage so the margin interest constraints don't
+              enter the backtest. Another thing missing from Alpaca is
+              <a href="https://www.ecfr.gov/current/title-17/chapter-II/part-242/section-242.201">Reg
+              SHO Rule 201</a> (alternative uptick rule), which is a short circuit-breaker that goes
+              off if a stock drops 10% or more compared to the previous day's close within a day; it
+              stays in effect the remainder of the day and the next trading day. It limits shorts at
+              a price lower than the current National Best Bid (NBB). I am probably not going to
+              model these complexities.
+            </p>
+
+            <p>
+              Another possible complication we won't model is the recall risk, i.e. a situation
+              where the lender calls the share back early and we have to exit the position early;
+              this could also potentially be rolled into the borrow fee by increasing or stress
+              testing the rate.
+            </p>
+          </details>
+          <details class="log-entry" id="2026-08-05-regulatory-fees">
+            <summary class="log-head">
+              <span class="log-date">2026-08-05</span>
+              <h2 class="log-title">Explicit regulatory fees</h2>
+            </summary>
+
+            <p>
+              I took this opportunity to learn more about explicit regulatory fees, to
+              understand more realistic trading fees. For the project, it might be more
+              sensible to also roll this into a bps number. But since one of the fees
+              (TAF) is per share, it is actually simpler to charge these as stated in the
+              backtester, especially since it will already compute shares and notional per
+              fill. Here is the breakdown.
+            </p>
+
+            <ul>
+              <li>
+                <strong><a href="https://www.sec.gov/rules-regulations/fee-rate-advisories/2026-2">SEC
+                Section 31</a></strong>: mandated by Section 31 of the Securities Exchange
+                Act of 1934. Exchanges and FINRA (Financial Industry Regulatory Authority)
+                pay it to the SEC, which remits to the Treasury;
+                it offsets the SEC's appropriation, i.e. the industry funds its own
+                regulator. The rate is reset periodically to hit a target dollar
+                collection, which is why it carries a date. Charged on the value of sales
+                only.
+              </li>
+              <li>
+                <strong><a href="https://www.finra.org/rules-guidance/rule-filings/sr-finra-2024-019/fee-adjustment-schedule">FINRA
+                TAF</a></strong> (Trading Activity Fee): FINRA's own operating revenue,
+                charged to member firms on covered sales. Per share, not per dollar. It is
+                one of FINRA's three member assessments, alongside the Gross Income
+                Assessment and the Personnel Assessment.
+              </li>
+              <li>
+                <strong><a href="https://www.catnmsplan.com/">CAT</a></strong>: funds the
+                <a href="https://www.marketswiki.com/wiki/Consolidated_Audit_Trail">Consolidated
+                Audit Trail</a>, the market-wide order-tracking system mandated by
+                SEC Rule 613 in 2012 in response to the May 2010 flash crash. Reconstructing
+                that event took months, because order records sat across venues in
+                incompatible formats with no common identifier tying an order to its
+                lifecycle or to the customer behind it. CAT records every order in NMS
+                securities end to end, from origination through routing, modification,
+                cancellation and execution, with timestamps and customer identity. It
+                replaced FINRA's older OATS (Order Audit Trail System), retired in 2021, and
+                is operated by CAT NMS LLC, owned jointly by the SROs. Charged on both
+                sides.
+              </li>
+            </ul>
+
+            <p>
+              SROs (self-regulatory organizations) are entities granted statutory authority
+              to write and enforce rules binding on their members, with the SEC supervising
+              rather than regulating them directly. In US equities that means FINRA, the
+              national securities exchanges (NYSE, Nasdaq, Cboe, IEX, MEMX, MIAX), and the
+              clearing agencies (NSCC for clearing, DTC for settlement and custody). Their
+              rule changes must be filed with the SEC and published for public comment
+              before taking effect, which is why the TAF citation above is filing
+              SR-FINRA-2024-019, where SR denotes a self-regulatory organization rule
+              filing.
+            </p>
+
+            <p>
+              All three are levied on the broker, who passes them through; the rates used
+              here are those in the
+              <a href="https://files.alpaca.markets/disclosures/library/BrokFeeSched.pdf">Alpaca
+              brokerage fee schedule</a>.
+            </p>
+
+            <p>
+              Note that since we use the current rates for the entire period, our model is
+              anachronistic, especially since Section 31 resets periodically. That rate is reset to
+              hit a target dollar collection rather than drifting in one direction, so it has been
+              both higher and lower than today's over our sample. This means we sometimes overstate
+              and sometimes understate the fees we may have been charged, and the error should
+              roughly offset over the horizon rather than bias us one way.
+            </p>
+          </details>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // a collapsed <details> is not opened by the browser when it is the fragment
+    // target, so a link to a specific entry would land on a shut one
+    (function () {
+      function openTarget() {
+        if (!location.hash) return;
+        var id = decodeURIComponent(location.hash.slice(1));
+        var el = document.getElementById(id);
+        if (!el || el.tagName.toLowerCase() !== "details") return;
+        el.open = true;
+        el.scrollIntoView();
+      }
+      openTarget();
+      window.addEventListener("hashchange", openTarget);
+    })();
+  </script>
+</body>
+</html>

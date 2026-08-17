@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Ahmer Nadeem Khan — literature review for the pairs trading project" />
+  <title>Literature — Pairs Trading in Equities</title>
+
+  <link rel="stylesheet" href="../assets/site.css">
+
+  <style>
+    #project .card{
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    #project .return-link{
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+
+    #project .return-link:hover{
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    .hero-title{
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      font-weight: 700;
+    }
+
+    .hero-summary{
+      margin: 14px 0 0;
+      font-size: 15px;
+      color: #222;
+    }
+
+    .log{
+      margin-top: 34px;
+    }
+
+    .log-entry{
+      padding: 26px 0;
+    }
+
+    /* the first entry's own padding stacked on the list margin, making the gap
+       under the title larger than the gap between entries */
+    .log-entry:first-child{
+      padding-top: 0;
+    }
+
+    /* rules sit between entries only, not above the first or below the last */
+    .log-entry + .log-entry{
+      border-top: 1px solid var(--border);
+    }
+
+    .log-head{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 0;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    /* the default disclosure triangle, in both engines */
+    .log-head::-webkit-details-marker{ display: none; }
+    .log-head::marker{ content: ""; }
+
+    .log-entry[open] .log-head{ margin-bottom: 12px; }
+
+    .log-head::before{
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+      flex: none;
+      align-self: center;
+    }
+
+    .log-entry[open] .log-head::before{
+      transform: rotate(45deg);
+    }
+
+    .log-head:hover .log-title{ color: var(--text); }
+
+    .log-date{
+      order: 2;
+      margin-left: auto;
+      font-size: 15px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .log-title{
+      margin: 0;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--accent);
+      flex: 1 1 auto;
+    }
+
+    .log-entry p{
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    .log-entry p:last-child{ margin-bottom: 0; }
+
+    .log-entry ul{
+      margin: 0 0 12px 18px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    .log-entry li{ margin: 6px 0; }
+
+    /* log tables, mirrors the fee table on the project page */
+    .table-scroll{
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+
+    /* matches the project page, for entries that need internal sections */
+    .subsection-title{
+      margin: 24px 0 10px;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    table.log-table{
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 100%;
+    }
+
+    table.log-table th{
+      padding: 0 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    table.log-table td{
+      padding: 9px 12px;
+      border: none;
+      text-align: center;
+      vertical-align: top;
+    }
+
+    table.log-table td:first-child{ white-space: nowrap; }
+
+    .log-entry .table-note{
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* archived dataset spec, mirrors the project page */
+    .detail-grid{
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 10px 14px;
+      font-size: 14px;
+    }
+
+    .detail-grid dt{ color: var(--muted); }
+    .detail-grid dd{ margin: 0; }
+
+    .data-spec{
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      /* the inherited column gap broke each row's rule into two segments */
+      column-gap: 0;
+    }
+
+    .data-spec dt,
+    .data-spec dd{
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* keeps the label clear of the value now the column gap is gone */
+    .data-spec dt{ padding-right: 14px; }
+
+    @media (max-width: 700px){
+      .data-spec{
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .data-spec dt{
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    .todo{
+      margin: 0;
+      padding: 20px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    code{
+      font-size: 0.92em;
+      background: #f5f2f3;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 700px){
+      .hero-title{ font-size: 26px; }
+    }
+  
+    .section-panel{
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .section-panel p:last-child{ margin-bottom: 0; }
+
+    .section-title{
+      margin: 0 0 16px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .spec-block{
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* rules sit between the spec blocks only, not above the first */
+    .spec-block:first-of-type{
+      border-top: none;
+    }
+
+    /* the last row's rule doubled up against the next block's top rule */
+    .spec-block .data-spec dt:last-of-type,
+    .spec-block .data-spec dd:last-of-type{
+      border-bottom: none;
+    }
+
+    .spec-block[open] .spec-head::before{ transform: rotate(45deg); }
+
+    .spec-block .data-spec{
+      margin-top: 0;
+      border-top: none;
+      margin-bottom: 18px;
+    }
+
+    .spec-head{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .spec-head::-webkit-details-marker{ display: none; }
+    .spec-head::marker{ content: ""; }
+
+    .spec-head::before{
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+      flex: none;
+    }
+
+    .spec-head .subsection-title{
+      margin: 0;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .spec-head:hover .subsection-title{ color: var(--text); }
+
+    .equation{
+      margin: 16px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .log-divider{
+      margin: 44px 0 24px;
+    }
+
+    .log-divider .section-title{ margin-bottom: 8px; }
+    .compact-list{
+      margin: 10px 0 0 18px;
+      padding: 0;
+    }
+
+    .compact-list li{
+      margin: 14px 0;
+    }
+
+    .lit-meta{
+      color: var(--muted);
+      font-size: 14px;
+    }
+    /* the project page spaces its panels with a grid gap; this page has none */
+    .hero-summary + .section-panel{
+      margin-top: 30px;
+    }
+
+    .section-panel + .section-panel{
+      margin-top: 34px;
+    }
+
+    .section-panel .compact-list{
+      margin-bottom: 0;
+    }
+</style>
+</head>
+
+<body id="page">
+  <div class="page">
+    <div class="wrap">
+      <header>
+        <a href="../index.html" class="site-name">Ahmer Nadeem Khan</a>
+        <nav class="top-nav">
+          <a href="../index.html">Home</a>
+          <a href="../research.html" class="active">Research</a>
+          <a href="../talks.html">Talks</a>
+          <a href="../teaching.html">Teaching</a>
+          <a href="../awards.html">Awards</a>
+          <a href="../contact.html">Contact</a>
+        </nav>
+      </header>
+
+      <section id="project">
+        <a class="return-link" href="pairs-trading.html">Return to project</a>
+
+        <div class="card">
+          <h1 class="hero-title">Literature</h1>
+
+          <div class="section-panel">
+            <h2 class="section-title">My own ideas</h2>
+            <ol class="compact-list">
+              <li>
+                <strong>Vecchia approximation on factor-model residuals</strong><br>
+                <span class="lit-meta">Using Vecchia approximation on factor model residuals
+                to find pair relationships, e.g. correlation based clustering on the
+                residuals.</span>
+              </li>
+              <li>
+                <strong>Sector-wide basket long/short</strong><br>
+                <span class="lit-meta">Forming a sector wide long-short on baskets within
+                the sector, e.g. long/short on the highest and lowest sector-neutral
+                momentum across all the sectors, per-sector, or a basket long/short on the
+                percentile performers within a sector.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="section-panel">
+            <h2 class="section-title">Papers</h2>
+            <p class="hero-summary">
+              The papers collected for this project so far, most recent first.
+            </p>
+            <ol class="compact-list">
+              <li>
+                <strong><a href="https://github.com/Jim-Shao/CryptoPairTrading">Pairs Trading in Crypto</a></strong><br>
+                <span class="lit-meta">Stoikov, Xu, Shao, Wang, Zhang and Hu, 2025. Cornell.</span>
+              </li>
+              <li>
+                <strong><a href="https://ideas.repec.org/p/war/wpaper/2025-22.html">A Survey of Statistical Arbitrage Pair Trading with Machine Learning, Deep Learning, and Reinforcement Learning Methods</a></strong><br>
+                <span class="lit-meta">Yufei Sun, 2025. University of Warsaw.</span>
+              </li>
+              <li>
+                <strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5141328">Is Pairs Trading a Thing of the Past?</a></strong><br>
+                <span class="lit-meta">Jesus Villota-Miranda, 2025. CEMFI.</span>
+              </li>
+              <li>
+                <strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5080998">Machine Learning for Pairs Trading: a Clustering-based Approach</a></strong><br>
+                <span class="lit-meta">Francesco Rotondi and Federico Russo, 2025. Bocconi.</span>
+              </li>
+              <li>
+                <strong><a href="https://arxiv.org/abs/2406.10695">Statistical Arbitrage in Multi-pair Trading Strategy Based on Graph Clustering Algorithms in US Equities Market</a></strong><br>
+                <span class="lit-meta">Adam Korniejczuk and Robert &#346;lepaczuk, 2024. University of Warsaw.</span>
+              </li>
+              <li>
+                <strong><a href="https://arxiv.org/abs/2403.07998">Pairs Trading Using a Novel Graphical Matching Approach</a></strong><br>
+                <span class="lit-meta">Khizar Qureshi and Tauhid Zaman, 2024. MIT and Yale.</span>
+              </li>
+              <li>
+                <strong><a href="https://www.sciencedirect.com/science/article/abs/pii/S037722172200769X">Pairs Trading via Unsupervised Learning</a></strong><br>
+                <span class="lit-meta">Chulwoo Han, Zhaodong He and Alenson Jun Wei Toh, 2023. European Journal of Operational Research.</span>
+              </li>
+              <li>
+                <strong><a href="https://arxiv.org/abs/2106.04028">Deep Learning Statistical Arbitrage</a></strong><br>
+                <span class="lit-meta">Jorge Guijarro-Ordonez, Markus Pelger and Greg Zanotti, 2022. Stanford.</span>
+              </li>
+              <li>
+                <strong><a href="https://ssrn.com/abstract=141615">Pairs Trading: Performance of a Relative Value Arbitrage Rule</a></strong><br>
+                <span class="lit-meta">Evan Gatev, William Goetzmann and K. Geert Rouwenhorst, 1998. Yale.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // a collapsed <details> is not opened by the browser when it is the fragment
+    // target, so a link to a specific entry would land on a shut one
+    (function () {
+      function openTarget() {
+        if (!location.hash) return;
+        var id = decodeURIComponent(location.hash.slice(1));
+        var el = document.getElementById(id);
+        if (!el || el.tagName.toLowerCase() !== "details") return;
+        el.open = true;
+        el.scrollIntoView();
+      }
+      openTarget();
+      window.addEventListener("hashchange", openTarget);
+    })();
+  </script>
+</body>
+</html>

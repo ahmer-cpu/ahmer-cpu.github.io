@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Ahmer Nadeem Khan — backtesting design and decisions for the pairs trading project" />
+  <title>Backtesting Design — Pairs Trading in Equities</title>
+
+  <link rel="stylesheet" href="../assets/site.css">
+
+  <style>
+    #project .card{
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    #project .return-link{
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+
+    #project .return-link:hover{
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    .hero-title{
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      font-weight: 700;
+    }
+
+    .hero-summary{
+      margin: 14px 0 0;
+      font-size: 15px;
+      color: #222;
+    }
+
+    .log{
+      margin-top: 34px;
+    }
+
+    .log-entry{
+      padding: 26px 0;
+    }
+
+    /* the first entry's own padding stacked on the list margin, making the gap
+       under the title larger than the gap between entries */
+    .log-entry:first-child{
+      padding-top: 0;
+    }
+
+    /* rules sit between entries only, not above the first or below the last */
+    .log-entry + .log-entry{
+      border-top: 1px solid var(--border);
+    }
+
+    .log-head{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 0;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    /* the default disclosure triangle, in both engines */
+    .log-head::-webkit-details-marker{ display: none; }
+    .log-head::marker{ content: ""; }
+
+    .log-entry[open] .log-head{ margin-bottom: 12px; }
+
+    .log-head::before{
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+      flex: none;
+      align-self: center;
+    }
+
+    .log-entry[open] .log-head::before{
+      transform: rotate(45deg);
+    }
+
+    .log-head:hover .log-title{ color: var(--text); }
+
+    .log-date{
+      order: 2;
+      margin-left: auto;
+      font-size: 15px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .log-title{
+      margin: 0;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--accent);
+      flex: 1 1 auto;
+    }
+
+    .log-entry p{
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    .log-entry p:last-child{ margin-bottom: 0; }
+
+    .log-entry ul{
+      margin: 0 0 12px 18px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    .log-entry li{ margin: 6px 0; }
+
+    /* log tables, mirrors the fee table on the project page */
+    .table-scroll{
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+
+    /* matches the project page, for entries that need internal sections */
+    .subsection-title{
+      margin: 24px 0 10px;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    table.log-table{
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 100%;
+    }
+
+    table.log-table th{
+      padding: 0 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    table.log-table td{
+      padding: 9px 12px;
+      border: none;
+      text-align: center;
+      vertical-align: top;
+    }
+
+    table.log-table td:first-child{ white-space: nowrap; }
+
+    .log-entry .table-note{
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* archived dataset spec, mirrors the project page */
+    .detail-grid{
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 10px 14px;
+      font-size: 14px;
+    }
+
+    .detail-grid dt{ color: var(--muted); }
+    .detail-grid dd{ margin: 0; }
+
+    .data-spec{
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .data-spec dt,
+    .data-spec dd{
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 700px){
+      .data-spec{
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .data-spec dt{
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    .todo{
+      margin: 0;
+      padding: 20px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    code{
+      font-size: 0.92em;
+      background: #f5f2f3;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 700px){
+      .hero-title{ font-size: 26px; }
+    }
+  
+    .section-panel{
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .section-panel p:last-child{ margin-bottom: 0; }
+
+    .section-title{
+      margin: 0 0 16px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .spec-block{
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .spec-block[open] .spec-head::before{ transform: rotate(45deg); }
+
+    .spec-block .data-spec{
+      margin-top: 0;
+      border-top: none;
+      margin-bottom: 18px;
+    }
+
+    .spec-head{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .spec-head::-webkit-details-marker{ display: none; }
+    .spec-head::marker{ content: ""; }
+
+    .spec-head::before{
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+      flex: none;
+    }
+
+    .spec-head .subsection-title{
+      margin: 0;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .spec-head:hover .subsection-title{ color: var(--text); }
+
+    .equation{
+      margin: 16px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .log-divider{
+      margin: 44px 0 24px;
+    }
+
+    .log-divider .section-title{ margin-bottom: 8px; }
+</style>
+</head>
+
+<body id="page">
+  <div class="page">
+    <div class="wrap">
+      <header>
+        <a href="../index.html" class="site-name">Ahmer Nadeem Khan</a>
+        <nav class="top-nav">
+          <a href="../index.html">Home</a>
+          <a href="../research.html" class="active">Research</a>
+          <a href="../talks.html">Talks</a>
+          <a href="../teaching.html">Teaching</a>
+          <a href="../awards.html">Awards</a>
+          <a href="../contact.html">Contact</a>
+        </nav>
+      </header>
+
+      <section id="project">
+        <a class="return-link" href="pairs-trading.html">Return to project</a>
+
+        <div class="card">
+          <h1 class="hero-title">Backtesting design and decisions</h1>
+
+          <div class="section-panel">
+          <p class="todo nomath">
+            To be written. Note, trade timing: the decision is formed after the close
+            on day t using close-t information, and executed at the open on day t+1.
+            To investigate: the overnight gap haircut on a signal measured at the
+            close, and whether share count or dollar notional is held fixed between
+            decision and fill. Also to cover: rounding of the regulatory fees, which
+            brokers apply to the cent per trade. Also to state: we will not model recall risk,
+            where a lender calls the shares back and forces an exit we did not choose,
+            nor situations where a locate for a borrow cannot be obtained at all.
+            Committed capital: the account is fully funded with $100k of initial gross
+            capital, so no overnight debit balance arises and margin interest does not
+            enter the model. Also to cover: spin-offs occurring inside a holding period.
+            A long leg receives shares in the separated company that were never part of
+            the pair and have to be liquidated, while a short leg owes those shares to the
+            lender and must buy them in the open market, which is a forced purchase in a
+            newly listed and usually thin security. These events are announced months in
+            advance and when-issued trading typically begins before the ex-date, so
+            screening on the announcement date is available to the strategy and is not
+            lookahead, provided the announcement date rather than the completion date is
+            the one used. Separately, parent and spun-off child are frequently both index
+            members (ABT and ABBV, DOW and DD, RTX with CARR and OTIS, GE with GEHC and
+            GEV, and others), and any formation window straddling the separation has the
+            parent's history standing in for both legs, which produces cointegration by
+            construction. This belongs with the existing decision on same-issuer and
+            dual-class pairs. Also to cover: the ex-date convention for large
+            distributions. Where a distribution is worth roughly 25% or more of the share
+            price, exchange rules place the ex-date on the first business day after the
+            payment date rather than before the record date, with due bills attaching to
+            trades in between. AIV's $8.20 special dividend against a $32.12 close sits
+            right on that threshold. The effective date therefore has to be read from the
+            event record rather than inferred from the usual convention, since a seam
+            placed on the wrong day produces a phantom return the size of the whole
+            distribution.
+          </p>
+
+          <p class="nomath">
+            One eligibility rule is already settled. A pair is rejected where one price
+            series contains or continues the other's history, because the two legs are then
+            partly the same data and will cointegrate by construction rather than by any
+            economic relationship. This covers the legacy identities in the store, where
+            <code>DD</code> and <code>DD_2017</code> are the same company either side of the
+            DowDuPont transaction, and it covers a formation window that straddles a
+            separation, where the parent's history stands in for both the parent and the
+            child. It is not a ban on parent and child as a pair once both have independent
+            history after the split. Dual-class listings are the related case and are handled
+            separately: they are genuinely distinct securities, so they are reported as their
+            own predeclared stratum rather than excluded. A good control is dual classes;
+            here they are separate tradeable securities inextricably linked to each other, so
+            we expect strong to complete cointegration, yet no divergence for us to bet the
+            reversion on.
+          </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // a collapsed <details> is not opened by the browser when it is the fragment
+    // target, so a link to a specific entry would land on a shut one
+    (function () {
+      function openTarget() {
+        if (!location.hash) return;
+        var id = decodeURIComponent(location.hash.slice(1));
+        var el = document.getElementById(id);
+        if (!el || el.tagName.toLowerCase() !== "details") return;
+        el.open = true;
+        el.scrollIntoView();
+      }
+      openTarget();
+      window.addEventListener("hashchange", openTarget);
+    })();
+  </script>
+</body>
+</html>
