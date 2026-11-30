@@ -246,6 +246,54 @@
         font-size: 30px;
       }
     }
+    .results-caption{
+      margin-top: 22px;
+    }
+
+    .results-scroll{
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .results-table{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .results-table th{
+      padding: 8px 12px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 2px solid var(--accent);
+      white-space: nowrap;
+    }
+
+    .results-table td{
+      padding: 8px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .results-table th:first-child,
+    .results-table td:first-child{
+      text-align: left;
+      padding-left: 0;
+    }
+
+    .results-table td:first-child{
+      font-weight: 600;
+    }
+
+    .results-note{
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
   </style>
 </head>
 
@@ -274,6 +322,9 @@
               <p class="hero-summary">
                 A high-performance computing project on GPU-based Monte Carlo simulation for exotic options. The project emphasized pseudorandom number generation, pricing accuracy, and large-scale throughput for Asian, barrier, and lookback-style options.
               </p>
+              <p class="hero-summary">
+                <em>Update, November 10, 2026: bugs found in the original code; fixed and re-run on a Google Colab T4 GPU, and the metrics below updated. Details are in the GitHub README.</em>
+              </p>
 
               <p class="project-links" aria-label="Project links">
                 <span class="project-links-label">Available materials:</span>
@@ -283,16 +334,16 @@
 
               <div class="metric-grid" aria-label="Project highlights">
                 <div class="metric-card">
-                  <span class="metric-value">~10,000×</span>
-                  <span class="metric-label">GPU pricing kernel vs single-threaded CPU</span>
+                  <span class="metric-value">500–1,400×</span>
+                  <span class="metric-label">GPU (T4) vs single-threaded C++</span>
                 </div>
                 <div class="metric-card">
-                  <span class="metric-value">5M paths</span>
-                  <span class="metric-label">Benchmark scale for the CPU/GPU comparison</span>
+                  <span class="metric-value">50 ms</span>
+                  <span class="metric-label">5M paths × 365 daily steps on a T4 GPU</span>
                 </div>
                 <div class="metric-card">
-                  <span class="metric-value">2–3%</span>
-                  <span class="metric-label">GPU vs CPU price difference</span>
+                  <span class="metric-value">1,300×</span>
+                  <span class="metric-label">Asian price variance cut by a geometric control variate</span>
                 </div>
               </div>
             </div>
@@ -315,11 +366,43 @@
                 <div class="section-panel">
                   <h2 class="section-title">Main contributions</h2>
                   <ul class="compact-list">
+                    <li>Re-ran in November 2026 on risk-neutral GBM with an exact log-price step. The GPU kernels and the CPU reference share the same path code and agree to within 3.5×10<sup>−4</sup> on identical paths.</li>
+                    <li>Using the geometric Asian as a control variate for the arithmetic Asian (correlation 0.9996) cut its price variance 1,313×.</li>
+                    <li>Benchmark timings include random-number generation: each GPU thread draws a separate Philox stream inside the kernel. A second experiment generated the normals up front with the cuRAND host API; at 5M paths × 365 steps, just reading them back would take 23–33 ms, which in-kernel generation avoids.</li>
+                    <li>The down-and-out barrier call is the fastest payoff on the CPU but runs about 19% slower than the European call on the GPU. The CPU stops a path once it is knocked out. On the GPU, the 32 threads of a warp execute together, so a knocked-out thread idles until the slowest path in its warp finishes (warp divergence).</li>
                     <li>Built Monte Carlo pricing routines in C++/CUDA for Asian, lookback, and barrier-style options.</li>
                     <li>Benchmarked GPU (NVIDIA GeForce RTX 4090 Series) and CPU (AMD Ryzen 7 7800X3D 8-Core Processor) implementations against large-path experiments and reference results discussed in the NVIDIA literature.</li>
                     <li>Studied the Wallace method in the context of efficiency, variance behavior, and pathwise pricing error.</li>
                     <li>Examined how GPU memory-access patterns and implementation choices affect end-to-end performance.</li>
                   </ul>
+
+                  <p class="results-caption">
+                    Results on a Tesla T4 (Google Colab), November 2026. Contract: $S_0 = K = 100$, barrier $B = 95$, $r = 5\%$, $\sigma = 20\%$, $T = 1$ year, 365 daily monitoring dates.
+                  </p>
+                  <div class="results-scroll">
+                    <table class="results-table">
+                      <thead>
+                        <tr>
+                          <th>Payoff</th>
+                          <th>GPU price (SE)</th>
+                          <th>Closed form</th>
+                          <th>z</th>
+                          <th>GPU time</th>
+                          <th>vs 1 CPU thread</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>European call</td><td>10.4662 (0.0147)</td><td>10.4506</td><td>1.06</td><td>44.5 ms</td><td>1,122×</td></tr>
+                        <tr><td>Down-and-out call</td><td>6.1125 (0.0134)</td><td>6.1051*</td><td>0.55</td><td>52.9 ms</td><td>522×</td></tr>
+                        <tr><td>Arithmetic Asian</td><td>5.7787 (0.0080)</td><td>—</td><td>—</td><td>54.0 ms</td><td>1,436×</td></tr>
+                        <tr><td>Geometric Asian</td><td>5.5620 (0.0077)</td><td>5.5597</td><td>0.30</td><td>46.6 ms</td><td>1,069×</td></tr>
+                        <tr><td>Fixed-strike lookback</td><td>18.4973 (0.0154)</td><td>—</td><td>—</td><td>45.4 ms</td><td>1,280×</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="results-note">
+                    Prices from 1M paths. Times are for 5M paths × 365 steps, including random-number generation (median of 5 runs). Speedups compare throughput with a single-threaded C++ loop. *Broadie–Glasserman–Kou continuity-corrected approximation.
+                  </p>
                 </div>
 
                 <div class="section-panel">
